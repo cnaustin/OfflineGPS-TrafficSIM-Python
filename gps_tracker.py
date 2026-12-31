@@ -1,4 +1,4 @@
-﻿"""
+"""
 Offline GPS Tracker Simulator (Python + Pygame)
 Windows desktop application and NMEA 0183 route simulator with offline SQLite .mbtiles maps.
 Author: Christina Austin
@@ -14,6 +14,7 @@ try:
 except ImportError:
     serial = None
 
+# Match Hackberry Pi CM5's 720×720 square touchscreen.
 W, H, HUD_H = 720, 720, 140
 MAP_H = H - HUD_H
 
@@ -30,7 +31,7 @@ def lat_to_tile_y(lat: float, z: int) -> float:
 
 
 def load_gpx(path: str) -> list[tuple[float, float]]:
-    """Parse <trkpt> and <rtept> coordinates from a GPX 1.1 file."""
+    """Parse <trkpt> and <rtept> XML nodes from a GPX 1.1 file into (lat, lon) tuples."""
     if not os.path.exists(path):
         return []
     pts = []
@@ -55,12 +56,14 @@ class TileStore:
         self.cache: OrderedDict[tuple[int, int, int], pygame.Surface] = OrderedDict()
 
     def get_tile(self, z: int, x: int, y: int) -> pygame.Surface | None:
+        """Return a 256x256 tile Surface from the 64-slot RAM cache or SQLite (TMS Y-flipped)."""
         key = (z, x, y)
         if key in self.cache:
             self.cache.move_to_end(key)
             return self.cache[key]
         if not self.conn:
             return None
+        # Flip Y to TMS format, load tile BLOB from SQLite, and cache up to 64 surfaces in RAM
         tms_y = ((1 << z) - 1) - y
         row = self.conn.execute(
             "SELECT tile_data FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?",
@@ -76,7 +79,7 @@ class TileStore:
 
 
 def draw_trail(screen: pygame.Surface, pts: list[tuple[float, float]], c_lat: float, c_lon: float, z: int, color: tuple):
-    """Project geographic points onto the 720x580 map viewport and draw a 3px polyline."""
+    """Convert (lat, lon) coordinates to screen pixels relative to (c_lat, c_lon) and draw a 3px polyline."""
     if len(pts) < 2:
         return
     cx_px, cy_px = lon_to_tile_x(c_lon, z) * 256.0, lat_to_tile_y(c_lat, z) * 256.0
@@ -88,11 +91,13 @@ def draw_trail(screen: pygame.Surface, pts: list[tuple[float, float]], c_lat: fl
 
 
 def main():
+    # Example Terminal Usage: python gps_tracker.py --port COM3 --gpx data/route.gpx
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", default=None, help="Serial port (e.g. COM3 or /dev/ttyACM0)")
+    parser.add_argument("--port", default=None, help="Serial port (e.g. USB GPS dongle's serial port)")
     parser.add_argument("--gpx", default="data/route.gpx", help="Path to GPX overlay file")
     args = parser.parse_args()
 
+    # Initialize Pygame, create the 720x720 display window, and load HUD fonts
     pygame.init()
     screen = pygame.display.set_mode((W, H))
     pygame.display.set_caption("Offline GPS Tracker Simulator (Python)")
@@ -100,42 +105,90 @@ def main():
     font_lg = pygame.font.SysFont("consolas,dejavusansmono", 24)
     font_sm = pygame.font.SysFont("consolas,dejavusansmono", 16)
 
+    # Open the offline SQLite map tile database 
     tiles = TileStore("data/map.mbtiles")
+
+    # Read the GPX file and parse its trackpoints into a list of (lat/lon) coordinate pairs
     gpx_pts = load_gpx(args.gpx)
+
+    # Boolean flag to draw a line segment between coordinates only if 2 points exist
     show_gpx = len(gpx_pts) > 1
+
+    # Create a list of (lat/lon) pairs as the live position moves
     trail: list[tuple[float, float]] = []
 
+    # Open 9600-baud serial connection if a GPS dongle port was provided and serial library imported cleanly
     ser = serial.Serial(args.port, 9600, timeout=0) if (args.port and serial) else None
+
+    # If no real USB GPS serial port is open default ot simulated movement
     use_sim = ser is None
+
+    ''' Initialize two tracking variables used only in simulation mode: 
+        sim_angle (current angle around a simulated loop/circle) 
+        sim_timer (step/frame counter for updating simulated coordinates).
+        '''
     sim_angle, sim_timer = 0.0, 0
+
+    ''' Initial values for all live navigation state variables:
+        lat = 33.448400, lon = -112.074000: Starting map center coordinates (Phoenix, AZ).
+        speed_mph = 0.0: Current ground speed in miles per hour.
+        heading = 0.0: Compass direction of travel in degrees (0.0 = North).
+        sats = 0: Number of locked GPS satellites.
+        has_fix = False: Boolean indicating whether a valid GPS satellite lock (A / fix) has been acquired yet.
+        zoom = 15: Initial map tile zoom level (neighborhood/street-level detail). 
+    '''
     lat, lon, speed_mph, heading, sats, has_fix, zoom = 33.448400, -112.074000, 0.0, 0.0, 0, False, 15
 
+    ''' Create a 48×48 pixel invisible rectangle in the top-right corner of the screen 
+        (x = 656, y = 16 on a 720×720 display, leaving a 16px margin from the right and 
+        top edges for the + zoom button
+    '''
     zoom_in = pygame.Rect(W - 64, 16, 48, 48)
+
+    '''Create a second 48×48 pixel rectangle directly below zoom_in (x = 656, y = 72, 
+       leaving an 8px vertical gap between the two buttons) for the - zoom button
+    '''
     zoom_out = pygame.Rect(W - 64, 72, 48, 48)
+
+    # Receive Buffer that collects partial text chunks arriving over the USB serial port
     rx_buf = ""
 
+    ''' Run the main 60 FPS application loop and process: 
+        - Window close events
+        - Keyboard shortcuts (Esc, C, G, +, -)
+        - Mouse/touchscreen clicks on the + and - zoom buttons.
+    '''
     running = True
     while running:
+        # Cap the loop at 60 frames per second
         dt = clock.tick(60)
+        # Pull every queued user input or window event (e) that happened since the last frame
         for e in pygame.event.get():
+            # Exit the loop if the user clicks the window's X button (pygame.QUIT) or presses the Esc key (pygame.K_ESCAPE)
             if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
                 running = False
             elif e.type == pygame.KEYDOWN:
+                # Clear all recorded breadcrumb points from trail
                 if e.key == pygame.K_c:
                     trail.clear()
+                # Toggle the GPX route overlay (show_gpx) on or off
                 elif e.key == pygame.K_g and len(gpx_pts) > 1:
                     show_gpx = not show_gpx
+                # Zoom in by 1 level up to a maximum zoom of 18
                 elif e.key in (pygame.K_EQUALS, pygame.K_PLUS) and zoom < 18:
                     zoom += 1
+                # Zoom out by 1 level down to a minimum zoom of 2
                 elif e.key == pygame.K_MINUS and zoom > 2:
                     zoom -= 1
             elif e.type == pygame.MOUSEBUTTONDOWN:
+                # Check if the click/tap coordinates (e.pos) landed inside the zoom_in button rectangle and zooms in up to level 18
                 if zoom_in.collidepoint(e.pos) and zoom < 18:
                     zoom += 1
+                # Checks if the click/tap coordinates landed inside the zoom_out button rectangle and zooms out down to level 2
                 elif zoom_out.collidepoint(e.pos) and zoom > 2:
                     zoom -= 1
 
-        # Update GPS via simulator or live NMEA serial
+        # Step 10 Hz circular route simulator or parse incoming $GPRMC/$GPGGA NMEA serial sentences
         if use_sim:
             sim_timer += dt
             if sim_timer >= 100:
@@ -161,12 +214,13 @@ def main():
                     has_fix = int(f[6] or 0) > 0
                     sats = int(f[7] or 0)
 
+        # Record breadcrumb point if moved > ~2m (capped at 2,048 points)
         if has_fix and (not trail or abs(lat - trail[-1][0]) > 0.00002 or abs(lon - trail[-1][1]) > 0.00002):
             trail.append((lat, lon))
             if len(trail) > 2048:
                 trail.pop(0)
 
-        # Render moving 5x5 map tile grid
+        # Compute sub-tile pixel offsets (ox, oy) and blit a 5x5 grid of 256x256 map tiles
         screen.fill((232, 236, 230))
         ex, ey = lon_to_tile_x(lon, zoom), lat_to_tile_y(lat, zoom)
         cx, cy = math.floor(ex), math.floor(ey)
@@ -186,6 +240,7 @@ def main():
             draw_trail(screen, gpx_pts, lat, lon, zoom, (255, 130, 0))
         draw_trail(screen, trail, lat, lon, zoom, (25, 115, 232))
 
+        # Draw translucent accuracy halo, red position dot, and white heading pointer
         mc = (W // 2, MAP_H // 2)
         halo = pygame.Surface((68, 68), pygame.SRCALPHA)
         pygame.draw.circle(halo, (220, 45, 45, 55), (34, 34), 32)
@@ -200,7 +255,7 @@ def main():
         screen.blit(font_lg.render("+", True, (245, 245, 245)), (zoom_in.x + 17, zoom_in.y + 10))
         screen.blit(font_lg.render("-", True, (245, 245, 245)), (zoom_out.x + 17, zoom_out.y + 10))
 
-        # Bottom 140px HUD bar
+        # Draw bottom 140px telemetry HUD: coordinates, fix/sats/speed/zoom status, and local clock
         pygame.draw.rect(screen, (24, 27, 31), (0, MAP_H, W, HUD_H))
         now = datetime.now()
         lat_s = f"LAT: {abs(lat):10.6f} {'N' if lat >= 0 else 'S'}"
