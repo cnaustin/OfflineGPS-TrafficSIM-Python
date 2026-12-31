@@ -22,7 +22,7 @@ A lightweight Windows desktop offline GPS tracker and NMEA 0183 route simulator 
 * **Offline SQLite `.mbtiles` Map Engine:** Renders 256×256 Web Mercator map tiles from `data/map.mbtiles` using a **64-slot `OrderedDict` LRU surface cache** for smooth 60 FPS panning from global zoom (`Z2`) down to street level (`Z18`).
 * **USB GPS Serial & Built-In Simulator:** Parses live NMEA 0183 (``/`` and ``/``) sentences over Windows `COM` ports via `pyserial`, or runs a built-in circular route simulator (`SIM`) when no GPS receiver is attached.
 * **GPX Course Overlay & Live Breadcrumb Trail:** Renders planned `.gpx` 1.1 tracks (`<trkpt>` / `<rtept>`) as an **orange** course overlay alongside a live **blue** breadcrumb trail behind a centered, heading-rotated position marker.
-* **Standalone Offline Tile Fetcher (`fetch_tiles.py`):** Zero-dependency Python script to pre-cache regional and global street tiles into `data/map.mbtiles`.
+* **Standalone Offline Tile Fetcher (`fetch_tiles.py`):** Zero-dependency Python script that pre-caches regional and global street tiles from **Esri's ArcGIS Online World Street Map** service (`https://arcgisonline.com`) into `data/map.mbtiles`.
 
 ## Controls
 * **`+` / `-`** (or top-right buttons): Zoom in / out (Zoom levels 2–18)
@@ -42,6 +42,9 @@ python gps_tracker.py                         # Built-in GPS simulator mode
 python gps_tracker.py --port COM3             # Live USB GPS dongle on COM3
 python gps_tracker.py --gpx data/route.gpx    # Load a custom GPX course overlay
 ```
+
+## Map Data & Attribution
+* **Map Tiles:** Powered by [Esri ArcGIS Online World Street Map](https://arcgis.com) (`https://arcgisonline.com`), cached locally for offline playback via `fetch_tiles.py`.
 
 ## API Documentation
 View the readable [Markdown API Reference](API.md) or the [Live HTML API Docs](https://github.io).
