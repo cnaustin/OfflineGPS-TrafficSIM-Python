@@ -6,6 +6,19 @@
 
 A lightweight Windows desktop offline GPS tracker and NMEA 0183 route simulator written in **Python** and **Pygame**. Displays a 720×720 moving map canvas paired with a real-time coordinate, speed, satellite, and local-time telemetry HUD.
 
+
+## Screenshots
+
+![image_0](images/image_0.png)
+
+![image_1](images/image_1.png)
+
+![image_2](images/image_2.png)
+
+![image_3](images/image_3.png)
+
+![image_4](images/image_4.png)
+
 ## Features
 * **720×720 Map & Telemetry HUD:** Combines a 720×580 moving map canvas with a 140px bottom status bar displaying live **Latitude/Longitude**, **Local Time & Date**, **Speed (MPH)**, **Satellite Count**, and **Zoom Level**.
 * **Offline SQLite `.mbtiles` Map Engine:** Renders 256×256 Web Mercator map tiles from `data/map.mbtiles` using a **64-slot `OrderedDict` LRU surface cache** for smooth 60 FPS panning from global zoom (`Z2`) down to street level (`Z18`).
@@ -34,6 +47,7 @@ python gps_tracker.py --gpx data/route.gpx    # Load a custom GPX course overlay
 
 ## API Documentation
 View the readable [Markdown API Reference](API.md) or the [Live HTML API Docs](https://cnaustin.github.io/OfflineGPS-TrafficSIM/).
+
 
 
 

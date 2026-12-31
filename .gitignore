@@ -11,4 +11,6 @@ data/*.mbtiles
 # OS / Editor artifacts
 .DS_Store
 Thumbs.db
-.vscode/
+.vscode/*
+!.vscode/launch.json
+
