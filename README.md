@@ -1,4 +1,4 @@
-﻿# OfflineGPS-TrafficSIM
+# OfflineGPS-TrafficSIM
 
 **Author:** Christina Austin (`@cnaustin`)  
 **Date:** 12/31/2026  
@@ -9,17 +9,18 @@ A lightweight Windows desktop offline GPS tracker and NMEA 0183 route simulator 
 
 ## Screenshots
 
-![image_0](images/image_0.png)
+!(images/image_0.png)
 
 
-![image_2](images/image_2.png)
+!(images/image_2.png)
 
-![image_3](images/image_3.png)
+!(images/image_3.png)
 
-![image_4](images/image_4.png)
+!(images/image_4.png)
 
 ## Features
 * **720×720 Map & Telemetry HUD:** Combines a 720×580 moving map canvas with a 140px bottom status bar displaying live **Latitude/Longitude**, **Local Time & Date**, **Speed (MPH)**, **Satellite Count**, and **Zoom Level**.
+* **SDL2-Backed Pygame Engine:** Built on **Pygame**, which wraps **Simple DirectMedia Layer 2 (SDL2)**—a cross-platform hardware abstraction layer—for low-latency, hardware-accelerated 2D graphics blitting, window management, and keyboard input without OS-specific boilerplate.
 * **Offline SQLite `.mbtiles` Map Engine:** Renders 256×256 Web Mercator map tiles from `data/map.mbtiles` using a **64-slot `OrderedDict` LRU surface cache** for smooth 60 FPS panning from global zoom (`Z2`) down to street level (`Z18`).
 * **USB GPS Serial & Built-In Simulator:** Parses live NMEA 0183 (`$GPRMC`/`$GNRMC` and `$GPGGA`/`$GNGGA`) sentences over Windows `COM` ports via `pyserial`, or runs a built-in circular route simulator (`SIM`) when no GPS receiver is attached.
 * **GPX Course Overlay & Live Breadcrumb Trail:** Renders planned `.gpx` 1.1 tracks (`<trkpt>` / `<rtept>`) as an **orange** course overlay alongside a live **blue** breadcrumb trail behind a centered, heading-rotated position marker.
@@ -45,10 +46,4 @@ python gps_tracker.py --gpx data/route.gpx    # Load a custom GPX course overlay
 ```
 
 ## API Documentation
-View the readable [Markdown API Reference](API.md) or the [Live HTML API Docs](https://cnaustin.github.io/OfflineGPS-TrafficSIM/).
-
-
-
-
-
-
+View the readable [Markdown API Reference](API.md) or the [Live HTML API Docs](https://github.io).
