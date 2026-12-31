@@ -17,7 +17,7 @@ Convert latitude in degrees to fractional Web Mercator Y tile coordinate.
 
 ### `load_gpx(path: str) -> list[tuple[float, float]]`
 
-Parse <trkpt> and <rtept> XML nodes from a GPX 1.1 file into (lat, lon) tuples.
+Parse `<trkpt>` and `<rtept>` XML nodes from a GPX 1.1 file into `(lat, lon)` tuples.
 
 ### `nmea_to_dec(raw: str, hemi: str) -> float`
 
@@ -33,7 +33,7 @@ Convert (lat, lon) coordinates to screen pixels relative to (c_lat, c_lon) and d
 
 ### `main()`
 
-No description provided.
+Initialize Pygame, connect USB GPS serial or simulator mode, and run the 60 FPS tracker loop.
 
 ## `fetch_tiles.py`
 

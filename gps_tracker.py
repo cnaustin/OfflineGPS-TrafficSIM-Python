@@ -31,7 +31,7 @@ def lat_to_tile_y(lat: float, z: int) -> float:
 
 
 def load_gpx(path: str) -> list[tuple[float, float]]:
-    """Parse <trkpt> and <rtept> XML nodes from a GPX 1.1 file into (lat, lon) tuples."""
+    """Parse `<trkpt>` and `<rtept>` XML nodes from a GPX 1.1 file into `(lat, lon)` tuples."""
     if not os.path.exists(path):
         return []
     pts = []
@@ -52,8 +52,11 @@ def nmea_to_dec(raw: str, hemi: str) -> float:
 class TileStore:
     """Read-only SQLite .mbtiles loader with a 64-slot LRU Pygame surface cache."""
     def __init__(self, db_path: str):
+        """Open the SQLite .mbtiles database if present and initialize the 64-slot LRU surface cache."""
         self.conn = sqlite3.connect(db_path) if os.path.exists(db_path) else None
+        """Active SQLite connection to the .mbtiles database, or None if the file is missing."""
         self.cache: OrderedDict[tuple[int, int, int], pygame.Surface] = OrderedDict()
+        """In-memory OrderedDict storing up to 64 recently rendered 256x256 Pygame Surfaces."""
 
     def get_tile(self, z: int, x: int, y: int) -> pygame.Surface | None:
         """Return a 256x256 tile Surface from the 64-slot RAM cache or SQLite (TMS Y-flipped)."""
@@ -91,6 +94,7 @@ def draw_trail(screen: pygame.Surface, pts: list[tuple[float, float]], c_lat: fl
 
 
 def main():
+    """Initialize Pygame, connect USB GPS serial or simulator mode, and run the 60 FPS tracker loop."""
     # Example Terminal Usage: python gps_tracker.py --port COM3 --gpx data/route.gpx
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", default=None, help="Serial port (e.g. USB GPS dongle's serial port)")
