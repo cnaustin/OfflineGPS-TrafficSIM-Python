@@ -47,7 +47,7 @@ Offline GPS TrackerSim in Python/
 +-- fetch_tiles.py      # Standalone offline map tile downloader (Z2-Z15)
 +-- gps_tracker.py      # 720x720 Pygame GPS tracker & NMEA 0183 simulator
 +-- README.md           # Project overview, setup, and usage guide
-\-- requirements.txt    # Python dependencies (pygame, pyserial, pdoc)
+\-- requirements.txt    # Python dependencies (pygame, pyserial)
 ```
 
 ## Controls
