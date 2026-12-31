@@ -33,4 +33,6 @@ python gps_tracker.py --gpx data/route.gpx    # Load a custom GPX course overlay
 ```
 
 ## API Documentation
-HTML API documentation generated via `pdoc` is located in [`docs/`](docs/index.html).
+View the readable [Markdown API Reference](API.md) or the [Live HTML API Docs](https://github.io).
+
+
