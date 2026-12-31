@@ -10,13 +10,21 @@ A lightweight Windows desktop offline GPS tracker and NMEA 0183 route simulator 
 
 ## Screenshots
 
-![image_0](images/image_0.png)
+### image 1
 
-![image_2](images/image_2.png)
+![image 1](images/image_1.png)
 
-![image_3](images/image_3.png)
+### image 2
 
-![image_4](images/image_4.png)
+![image 2](images/image_2.png)
+
+### image 3
+
+![image 3](images/image_3.png)
+
+### image 4
+
+![image 4](images/image_4.png)
 
 ## Features
 * **720×720 Map & Telemetry HUD:** Combines a 720×580 moving map canvas with a 140px bottom status bar displaying live **Latitude/Longitude**, **Local Time & Date**, **Speed (MPH)**, **Satellite Count**, and **Zoom Level**.
