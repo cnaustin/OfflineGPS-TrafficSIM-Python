@@ -26,6 +26,22 @@ A lightweight Windows desktop offline GPS tracker and NMEA 0183 route simulator 
 * **GPX Course Overlay & Live Breadcrumb Trail:** Renders planned `.gpx` 1.1 tracks (`<trkpt>` / `<rtept>`) as an **orange** course overlay alongside a live **blue** breadcrumb trail behind a centered, heading-rotated position marker.
 * **Standalone Offline Tile Fetcher (`fetch_tiles.py`):** Zero-dependency Python script that pre-caches regional and global street tiles from **Esri's ArcGIS Online World Street Map** service (`https://arcgisonline.com`) into `data/map.mbtiles`.
 
+## Project Structure
+
+```text
+Offline GPS TrackerSim in Python/
++-- data/
+|   +-- map.mbtiles     # Offline SQLite map tile database (gitignored)
+|   \-- route.gpx       # Default GPX course overlay
++-- docs/               # Static pdoc HTML API documentation (GitHub Pages)
++-- images/             # Application screenshots
++-- API.md              # Generated Markdown API reference
++-- fetch_tiles.py      # Standalone offline map tile downloader (Z2-Z15)
++-- gps_tracker.py      # 720x720 Pygame GPS tracker & NMEA 0183 simulator
++-- README.md           # Project overview, setup, and usage guide
+\-- requirements.txt    # Python dependencies (pygame, pyserial, pdoc)
+```
+
 ## Controls
 * **`+` / `-`** (or top-right buttons): Zoom in / out (Zoom levels 2–18)
 * **`G`**: Toggle planned `.gpx` route overlay on/off
