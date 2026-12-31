@@ -11,7 +11,6 @@ A lightweight Windows desktop offline GPS tracker and NMEA 0183 route simulator 
 
 ![image_0](images/image_0.png)
 
-![image_1](images/image_1.png)
 
 ![image_2](images/image_2.png)
 
@@ -47,6 +46,7 @@ python gps_tracker.py --gpx data/route.gpx    # Load a custom GPX course overlay
 
 ## API Documentation
 View the readable [Markdown API Reference](API.md) or the [Live HTML API Docs](https://cnaustin.github.io/OfflineGPS-TrafficSIM/).
+
 
 
 
