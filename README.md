@@ -6,11 +6,9 @@
 
 A lightweight Windows desktop offline GPS tracker and NMEA 0183 route simulator written in **Python** and **Pygame**. Displays a 720×720 moving map canvas paired with a real-time coordinate, speed, satellite, and local-time telemetry HUD.
 
-
 ## Screenshots
 
 !(images/image_0.png)
-
 
 !(images/image_2.png)
 
