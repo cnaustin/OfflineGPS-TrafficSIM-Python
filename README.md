@@ -1,5 +1,7 @@
 # OfflineGPS-TrafficSIM-Python
 
+![Release](https://shields.io) ![Python](https://shields.io) ![Platform](https://shields.io)
+
 **Author:** Christina Austin (`@cnaustin`)  
 **Date:** 12/31/2026  
 **Platform:** Windows (Python 3 + Pygame)
