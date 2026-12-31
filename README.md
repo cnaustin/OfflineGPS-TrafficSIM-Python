@@ -33,6 +33,8 @@ python gps_tracker.py --gpx data/route.gpx    # Load a custom GPX course overlay
 ```
 
 ## API Documentation
-View the readable [Markdown API Reference](API.md) or the [Live HTML API Docs](https://github.io).
+View the readable [Markdown API Reference](API.md) or the [Live HTML API Docs](https://cnaustin.github.io/OfflineGPS-TrafficSIM/).
+
+
 
 
