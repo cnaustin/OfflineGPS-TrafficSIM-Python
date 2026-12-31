@@ -47,7 +47,7 @@ Read-only SQLite .mbtiles loader with a 64-slot LRU Pygame surface cache.
 
 Convert (lat, lon) coordinates to screen pixels relative to (c_lat, c_lon) and draw a 3px polyline.
 
-### `main()`
+### `main() -> None`
 
 Initialize Pygame, connect USB GPS serial or simulator mode, and run the 60 FPS tracker loop.
 
@@ -61,76 +61,72 @@ Date: 12/31/2026
 
 ### `TILE_HOST`
 
-Define the REST endpoint URL template for ArcGIS's World Street Map layer.
-The placeholders {z}, {y}, and {x} get replaced dynamically for each map tile during the download loop:
-    {z}: Zoom level (e.g., 10 through 16).
-    {y}: Tile row index (Note: ArcGIS uses {z}/{y}/{x} order—row before column—unlike OpenStreetMap's {z}/{x}/{y}).
-    {x}: Tile column index.
+Hostname for Esri's ArcGIS Online World Street Map tile server.
 
 ### `TILE_PATH`
 
-Create an HTTP header dictionary identifying the script (OfflineGPS-TrackerSIM/1.0) 
-and the GitHub handle (cnaustin) when making web requests.
-Public tile servers require a descriptive User-Agent header so they don't reject the 
-download with an HTTP 403 Forbidden error 
-(which happens when scripts send generic default Python user agents).
+REST URL path template using {z} zoom, {y} Web Mercator row, and {x} column.
 
 ### `HEADERS`
 
-No description provided.
+Identifying HTTP User-Agent header required by public tile servers.
 
 ### `lon_to_x(lon: float, z: int) -> int`
 
-Convert longitude in degrees to clamped Web Mercator X tile index.
-Shift binary bit by zoom places to compute total number of tiles spanning the entire globe at that zoom level.
-Indices are zero-based so subtract 1.
+Convert longitude in degrees to a clamped Web Mercator X tile column index.
+
+Args:
+    lon: Longitude in decimal degrees [-180.0, +180.0].
+    z: Web Mercator zoom level (total columns = 2^z).
+
+Returns:
+    Zero-based tile column index in [0, 2^z - 1].
+
 Example (Phoenix, AZ: lon = -112.074000, z = 18):
-  1. max_t   = (1 << 18) - 1 = 262,144 - 1 = 262,143  (2^18 = 262,144 columns)
-  2. shifted = -112.074000 + 180.0 = 67.926000
-  3. norm    = 67.926000 / 360.0 = 0.18868333
-  4. scaled  = 0.18868333 * 262,144 = 49,462.2037
-  5. x       = int(math.floor(49,462.2037)) = 49,462
-  6. return  = max(0, min(262,143, 49,462)) = 49,462
+    max_t = (1 << 18) - 1 = 262,143 -> x = floor((67.926 / 360) * 262,144) = 49,462
 
 ### `lat_to_y(lat: float, z: int) -> int`
 
-Convert latitude in degrees to clamped Web Mercator Y tile index.
+Convert latitude in degrees to a clamped Web Mercator Y tile row index (North = 0).
 
-Shift binary bit by zoom places to compute total number of rows spanning the entire globe at that zoom level.
-Indices are zero-based so subtract 1.
+Args:
+    lat: Latitude in decimal degrees [-85.0511, +85.0511].
+    z: Web Mercator zoom level (total rows = 2^z).
+
+Returns:
+    Zero-based tile row index in [0, 2^z - 1].
+
 Example (Phoenix, AZ: lat = 33.448400, z = 18):
-  1. max_t   = (1 << 18) - 1 = 262,144 - 1 = 262,143  (2^18 = 262,144 rows)
-  2. rad     = math.radians(33.448400) = 0.58378471
-  3. merc_y  = math.log(math.tan(0.58378471) + 1.0 / math.cos(0.58378471)) = 0.62008294
-  4. norm_y  = (1.0 - 0.62008294 / math.pi) / 2.0 = 0.40131074
-  5. scaled  = 0.40131074 * 262,144 = 105,201.2014
-  6. y       = int(math.floor(105,201.2014)) = 105,201
-  7. return  = max(0, min(262,143, 105,201)) = 105,201
+    max_t = (1 << 18) - 1 = 262,143 -> y = floor(0.40131074 * 262,144) = 105,201
 
 ### `init_db(db_path: str) -> sqlite3.Connection`
 
-Create or open an MBTiles SQLite database with standard schema tables.
+Create or open an MBTiles SQLite database with standard metadata and tiles tables.
 
 Args:
     db_path: File path to the target .mbtiles database (e.g., "data/map.mbtiles").
 
 Returns:
-    An open sqlite3.Connection with the metadata table, tiles table, and tile_index ready.
+    Open sqlite3.Connection with schema tables and composite tile_index ready.
 
 ### `download_box(conn: sqlite3.Connection, z_min: int, z_max: int, min_lat: float, max_lat: float, min_lon: float, max_lon: float, counts: list[int]) -> None`
 
-Download all missing tiles inside a lat/lon bounding box for zoom range [z_min, z_max].
+Download all missing PNG/JPEG tiles inside a lat/lon bounding box for [z_min, z_max].
 
 Args:
     conn: Open SQLite connection to the target .mbtiles database.
-    z_min: Minimum zoom level to download (inclusive).
-    z_max: Maximum zoom level to download (inclusive).
-    min_lat: Southern latitude boundary in decimal degrees.
-    max_lat: Northern latitude boundary in decimal degrees.
-    min_lon: Western longitude boundary in decimal degrees.
-    max_lon: Eastern longitude boundary in decimal degrees.
-    counts: Two-element list tracking [downloaded_count, skipped_count].
+    z_min: Minimum zoom level (inclusive).
+    z_max: Maximum zoom level (inclusive).
+    min_lat: Southern latitude bound in decimal degrees.
+    max_lat: Northern latitude bound in decimal degrees.
+    min_lon: Western longitude bound in decimal degrees.
+    max_lon: Eastern longitude bound in decimal degrees.
+    counts: Mutable [downloaded_count, skipped_count] progress tracker.
 
 ### `main() -> None`
 
-Create data/map.mbtiles and download a multi-zoom tile pyramid centered on Metro Phoenix.
+Populate data/map.mbtiles using a 4-tier progressive zoom pyramid centered on Metro Phoenix:
+  - Z2-Z5:   Entire World Map (-85 to +85 lat, -180 to +180 lon)
+  - Z6-Z7:   Continental US (24 to 50 lat, -125 to -66 lon)
+  - Z8-Z10:  Arizona Statewide (31.3 to 37.0 lat, -114.8 to -109.0 lon)
+  - Z11-Z15: Metro Phoenix street level (33.32 to 33.64 lat, -112.26 to -111.88 lon)
