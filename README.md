@@ -1,6 +1,6 @@
 # OfflineGPS-TrafficSIM-Python
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/cnaustin/OfflineGPS-TrafficSIM-Python/releases/tag/v1.0.0) [![Python](https://img.shields.io/badge/Python-3.10%2B%20%2B%20Pygame-3776AB)](https://cnaustin.github.io/OfflineGPS-TrafficSIM-Python/) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
+[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/cnaustin/OfflineGPS-TrafficSIM-Python/releases/tag/v1.0.0) [![Python](https://img.shields.io/badge/Python-3.10%2B%20%2B%20Pygame-3776AB)](https://cnaustin.github.io/OfflineGPS-TrafficSIM-Python/) [![Platform](https://img.shields.io/badge/platform-Windows-0078D6)](https://github.com/cnaustin/OfflineGPS-TrafficSIM-Python#setup--run-windows)
 
 **Author:** Christina Austin (`@cnaustin`)  
 **Date:** 12/31/2026  
