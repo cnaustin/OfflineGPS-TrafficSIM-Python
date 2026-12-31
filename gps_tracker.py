@@ -9,6 +9,12 @@ from collections import OrderedDict
 from datetime import datetime
 import pygame
 
+__all__ = [
+    "W", "H", "HUD_H", "MAP_H",
+    "lon_to_tile_x", "lat_to_tile_y", "load_gpx", "nmea_to_dec",
+    "TileStore", "draw_trail", "main",
+]
+
 try:
     import serial
 except ImportError:
@@ -98,7 +104,7 @@ def draw_trail(screen: pygame.Surface, pts: list[tuple[float, float]], c_lat: fl
     pygame.draw.lines(screen, color, False, screen_pts, 3)
 
 
-def main():
+def main() -> None:
     """Initialize Pygame, connect USB GPS serial or simulator mode, and run the 60 FPS tracker loop."""
     # Example Terminal Usage: python gps_tracker.py --port COM3 --gpx data/route.gpx
     parser = argparse.ArgumentParser()
