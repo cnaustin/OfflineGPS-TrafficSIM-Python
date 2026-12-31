@@ -1,6 +1,6 @@
 ﻿"""
 Offline GPS Tracker Simulator (Python + Pygame)
-Reuses data/map.mbtiles and data/route.gpx from the C + SDL2 build.
+Windows desktop application and NMEA 0183 route simulator with offline SQLite .mbtiles maps.
 Author: Christina Austin
 Date: 12/31/2026
 """
@@ -219,3 +219,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
