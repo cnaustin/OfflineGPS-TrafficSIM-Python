@@ -15,8 +15,14 @@ except ImportError:
     serial = None
 
 # Match Hackberry Pi CM5's 720×720 square touchscreen.
-W, H, HUD_H = 720, 720, 140
+W = 720
+"""Display window width in pixels (720px for Hackberry Pi CM5 square screen)."""
+H = 720
+"""Display window height in pixels (720px total)."""
+HUD_H = 140
+"""Bottom telemetry HUD bar height in pixels (140px)."""
 MAP_H = H - HUD_H
+"""Active moving-map viewport height in pixels (580px)."""
 
 
 def lon_to_tile_x(lon: float, z: int) -> float:
@@ -57,7 +63,6 @@ class TileStore:
         """Active SQLite connection to the .mbtiles database, or None if the file is missing."""
         self.cache: OrderedDict[tuple[int, int, int], pygame.Surface] = OrderedDict()
         """In-memory OrderedDict storing up to 64 recently rendered 256x256 Pygame Surfaces."""
-
     def get_tile(self, z: int, x: int, y: int) -> pygame.Surface | None:
         """Return a 256x256 tile Surface from the 64-slot RAM cache or SQLite (TMS Y-flipped)."""
         key = (z, x, y)

@@ -7,6 +7,22 @@ Windows desktop application and NMEA 0183 route simulator with offline SQLite .m
 Author: Christina Austin
 Date: 12/31/2026
 
+### `W`
+
+Display window width in pixels (720px for Hackberry Pi CM5 square screen).
+
+### `H`
+
+Display window height in pixels (720px total).
+
+### `HUD_H`
+
+Bottom telemetry HUD bar height in pixels (140px).
+
+### `MAP_H`
+
+Active moving-map viewport height in pixels (580px).
+
 ### `lon_to_tile_x(lon: float, z: int) -> float`
 
 Convert longitude in degrees to fractional Web Mercator X tile coordinate.
@@ -23,7 +39,7 @@ Parse `<trkpt>` and `<rtept>` XML nodes from a GPX 1.1 file into `(lat, lon)` tu
 
 Convert NMEA DDMM.MMMM string and hemisphere to signed decimal degrees.
 
-### `class TileStore`
+### `TileStore`
 
 Read-only SQLite .mbtiles loader with a 64-slot LRU Pygame surface cache.
 
@@ -42,6 +58,26 @@ Populates data/map.mbtiles with global (Z2-Z5), US (Z6-Z7), Arizona (Z8-Z10),
 and Metro Phoenix (Z11-Z15) street tiles, skipping already-cached tiles.
 Author: Christina Austin
 Date: 12/31/2026
+
+### `TILE_HOST`
+
+Define the REST endpoint URL template for ArcGIS's World Street Map layer.
+The placeholders {z}, {y}, and {x} get replaced dynamically for each map tile during the download loop:
+    {z}: Zoom level (e.g., 10 through 16).
+    {y}: Tile row index (Note: ArcGIS uses {z}/{y}/{x} order—row before column—unlike OpenStreetMap's {z}/{x}/{y}).
+    {x}: Tile column index.
+
+### `TILE_PATH`
+
+Create an HTTP header dictionary identifying the script (OfflineGPS-TrackerSIM/1.0) 
+and the GitHub handle (cnaustin) when making web requests.
+Public tile servers require a descriptive User-Agent header so they don't reject the 
+download with an HTTP 403 Forbidden error 
+(which happens when scripts send generic default Python user agents).
+
+### `HEADERS`
+
+No description provided.
 
 ### `lon_to_x(lon: float, z: int) -> int`
 
