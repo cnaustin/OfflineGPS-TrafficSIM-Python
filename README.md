@@ -1,4 +1,4 @@
-# OfflineGPS-TrafficSIM
+# OfflineGPS-TrafficSIM-Python
 
 **Author:** Christina Austin (`@cnaustin`)  
 **Date:** 12/31/2026  
@@ -47,5 +47,4 @@ python gps_tracker.py --gpx data/route.gpx    # Load a custom GPX course overlay
 * **Map Tiles:** Powered by [Esri ArcGIS Online World Street Map](https://arcgis.com) (`https://arcgisonline.com`), cached locally for offline playback via `fetch_tiles.py`.
 
 ## API Documentation
-
-View the readable [Markdown API Reference](https://github.com) or the [Live HTML API Docs](https://cnaustin.github.io/OfflineGPS-TrafficSIM/).
+View the readable [Markdown API Reference](API.md) or the [Live HTML API Docs](https://cnaustin.github.io/OfflineGPS-TrafficSIM-Python/).
