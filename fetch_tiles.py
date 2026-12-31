@@ -157,6 +157,7 @@ def main() -> None:
     conn.commit()
     conn.close()
     print(f"\nDone! Added {counts[0]} new tiles ({counts[1]} already cached) in data/map.mbtiles")
+    input("\nPress Enter to exit...")
 
 
 if __name__ == "__main__":
