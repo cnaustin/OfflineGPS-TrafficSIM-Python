@@ -36,10 +36,10 @@ A lightweight Windows desktop offline GPS tracker and NMEA 0183 route simulator 
 
 ### Option 1: Download & Run Prebuilt Windows ZIP (Recommended)
 
-No Python installation or `pip install` is required?the release archive includes two standalone Windows executables alongside `data/map.mbtiles` and `data/route.gpx`:
+No Python installation or `pip install` is required - the release archive includes two standalone Windows executables alongside `data/map.mbtiles` and `data/route.gpx`:
 
 * **`gps_tracker.exe` (Main GPS Tracker & Simulator App):** Launches the `720x720` offline map viewer, route simulator, and telemetry HUD. Double-click to run in simulator mode, or run `.\gps_tracker.exe --port COM3` in PowerShell for a live USB GPS dongle.
-* **`fetch_tiles.exe` (Optional Offline Map Tile Downloader):** Console utility that downloads additional or updated street map tiles from Esri ArcGIS Online into `data/map.mbtiles` when connected to the internet (only needed if you want to expand map coverage beyond the pre-bundled Metro Phoenix/regional tiles).
+* **`fetch_tiles.exe` (Offline Map Tile Downloader & Database Builder):** Standalone console utility that connects to Esri ArcGIS Online World Street Map over the internet, creates or updates the SQLite `data/map.mbtiles` database, and populates a 4-tier zoom pyramid (`Z2-Z5` Global, `Z6-Z7` Continental US, `Z8-Z10` Arizona, and `Z11-Z15` Metro Phoenix) while automatically skipping any already-cached tiles. Run it only if you need to rebuild `data/map.mbtiles` from scratch or resume an interrupted download.
 
 1. Download **`OfflineGPS-TrafficSIM-Python-v1.0.0-win.zip`** from the [v1.0.0 GitHub Release](https://github.com/cnaustin/OfflineGPS-TrafficSIM-Python/releases/tag/v1.0.0).
 2. Right-click the downloaded `.zip` file, choose **Extract All...**, and open the extracted folder.
