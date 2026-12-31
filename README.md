@@ -37,16 +37,19 @@ A lightweight Windows desktop offline GPS tracker and NMEA 0183 route simulator 
 ## Project Structure
 
 ```text
-Offline GPS TrackerSim in Python/
+OfflineGPS-TrafficSIM-Python/
++-- .vscode/            # VS Code workspace settings and launch configuration
 +-- data/
 |   +-- map.mbtiles     # Offline SQLite map tile database (gitignored)
 |   \-- route.gpx       # Default GPX course overlay
 +-- docs/               # Static pdoc HTML API documentation (GitHub Pages)
 +-- images/             # Application screenshots
++-- .gitignore          # Excludes large .mbtiles map cache, build, and dist files
 +-- API.md              # Generated Markdown API reference
++-- LICENSE             # MIT License
++-- README.md           # Project overview, setup, and usage guide
 +-- fetch_tiles.py      # Standalone offline map tile downloader (Z2-Z15)
 +-- gps_tracker.py      # 720x720 Pygame GPS tracker & NMEA 0183 simulator
-+-- README.md           # Project overview, setup, and usage guide
 \-- requirements.txt    # Python dependencies (pygame, pyserial)
 ```
 
