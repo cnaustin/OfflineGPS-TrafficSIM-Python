@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="HackberryPiCM5">
+  <trk><name>Phoenix Loop</name><trkseg>
+    <trkpt lat="33.448400" lon="-112.074000" />
+    <trkpt lat="33.452500" lon="-112.074000" />
+    <trkpt lat="33.452500" lon="-112.068000" />
+    <trkpt lat="33.445000" lon="-112.068000" />
+    <trkpt lat="33.445000" lon="-112.078500" />
+    <trkpt lat="33.448400" lon="-112.074000" />
+  </trkseg></trk>
+</gpx>

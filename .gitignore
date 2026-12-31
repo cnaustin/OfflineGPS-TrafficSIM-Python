@@ -1,0 +1,14 @@
+﻿# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Offline map tile database (copy locally or generate via tile fetcher)
+data/*.mbtiles
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
